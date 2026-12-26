@@ -1,94 +1,77 @@
 "use client";
-import { useState } from "react";
-import { Upload, AlertCircle, Loader2, CheckCircle } from "lucide-react";
-import { apiService } from "@/services/api";
-import { useRouter } from "next/navigation";
 
-type UploadResult = {
-  message: string;
-  documentId: string;
-  chunkCount: number;
-  fileName?: string;
-};
+import { useState, type ChangeEvent } from "react";
+import { AlertCircle, Loader2, Upload } from "lucide-react";
+import { api, errorMessage } from "@/services/api";
 
 export default function DocumentUpload({
-  onUploadSuccess,
+  onUploaded,
 }: {
-  onUploadSuccess: (data: UploadResult) => void;
+  onUploaded: (documentId: string) => void;
 }) {
-  const [status, setStatus] = useState<
-    "idle" | "loading" | "success" | "error"
-  >("idle");
+  const [uploading, setUploading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
-  const router = useRouter();
-
-  const handleUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
+  const handleChange = async (event: ChangeEvent<HTMLInputElement>) => {
+    const input = event.target;
+    const file = input.files?.[0];
     if (!file) return;
 
-    setStatus("loading");
+    setError(null);
+    setUploading(true);
 
     try {
-      const data = await apiService.uploadDocument(file);
-
-      setStatus("success");
-
-      // 🔥 redirect after small delay (better UX)
-      setTimeout(() => {
-        router.push(`/ask?documentId=${data.documentId}`);
-      }, 800);
-    } catch {
-      setStatus("error");
+      const { documentId } = await api.uploadDocument(file);
+      onUploaded(documentId);
+    } catch (err) {
+      setError(errorMessage(err));
+    } finally {
+      setUploading(false);
+      // Lets the user pick the same file again after an error.
+      input.value = "";
     }
   };
 
   return (
-    <div className="w-full">
+    <div>
       <label
-        className={`
-            relative group border-2 border-dashed rounded-2xl p-10 flex flex-col items-center justify-center cursor-pointer transition-all
-            ${
-              status === "loading"
-                ? "bg-slate-50 border-blue-200 pointer-events-none"
-                : "hover:border-blue-400 border-slate-200"
-            }
-        `}
+        className={`flex flex-col items-center justify-center rounded-2xl border-2 border-dashed border-slate-300 p-10 transition-colors focus-within:ring-2 focus-within:ring-blue-500 ${
+          uploading
+            ? "pointer-events-none bg-slate-50"
+            : "cursor-pointer hover:border-blue-400"
+        }`}
       >
         <input
           type="file"
-          className="hidden"
-          onChange={handleUpload}
-          disabled={status === "loading" || status === "success"}
+          accept=".pdf,.txt"
+          className="sr-only"
+          onChange={handleChange}
+          disabled={uploading}
         />
-
-        {status === "loading" ? (
-          <Loader2 className="w-10 h-10 text-blue-500 animate-spin mb-4" />
-        ) : status === "success" ? (
-          <CheckCircle className="w-10 h-10 text-green-500 mb-4" />
+        {uploading ? (
+          <Loader2
+            aria-hidden
+            className="mb-4 h-10 w-10 animate-spin text-blue-500"
+          />
         ) : (
-          <Upload className="w-10 h-10 text-slate-400 group-hover:text-blue-500 mb-4 transition-colors" />
+          <Upload aria-hidden className="mb-4 h-10 w-10 text-slate-400" />
         )}
-
-        <h3 className="font-semibold text-slate-700">
-          {status === "loading"
-            ? "Embedding Knowledge..."
-            : status === "success"
-              ? "Document Ready!"
-              : "Upload Source Material"}
-        </h3>
-
-        <p className="text-sm text-slate-400 mt-1">
-          {status === "success"
-            ? "You can now ask questions"
-            : "Select a PDF or .txt file to begin"}
-        </p>
-
-        {status === "error" && (
-          <div className="mt-4 flex items-center gap-2 text-red-500 text-sm">
-            <AlertCircle className="w-4 h-4" /> Failed to process document.
-          </div>
-        )}
+        <span className="font-semibold text-slate-700">
+          {uploading ? "Processing your document…" : "Upload a document"}
+        </span>
+        <span className="mt-1 text-sm text-slate-500">
+          PDF or TXT, up to 5 MB
+        </span>
       </label>
+
+      {error && (
+        <p
+          role="alert"
+          className="mt-3 flex items-center gap-2 text-sm text-red-700"
+        >
+          <AlertCircle aria-hidden className="h-4 w-4 shrink-0" /> {error}
+        </p>
+      )}
     </div>
   );
 }

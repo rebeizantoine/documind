@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { FileText, Search, BrainCircuit, ArrowRight } from "lucide-react";
+import { Lock, Search, BrainCircuit, ArrowRight } from "lucide-react";
 
 export default function Home() {
   return (
@@ -10,22 +10,21 @@ export default function Home() {
           Documents with <span className="text-blue-600">Context.</span>
         </h1>
         <p className="text-xl text-slate-500 mb-10 leading-relaxed">
-          Upload your PDFs or text files and ask questions. Our AI answers
-          <strong> only</strong> using your provided information—no
-          hallucinations.
+          Upload a PDF or text file and ask questions about it. Each answer comes
+          with the passages it was based on, so you can check it.
         </p>
         <div className="flex flex-col sm:flex-row gap-4 justify-center">
           <Link
             href="/dashboard"
             className="px-8 py-4 bg-blue-600 text-white rounded-xl font-semibold hover:bg-blue-700 flex items-center justify-center gap-2 transition-all"
           >
-            Get Started <ArrowRight className="w-4 h-4" />
+            Get started <ArrowRight className="w-4 h-4" />
           </Link>
           <a
             href="#how-it-works"
             className="px-8 py-4 bg-white border border-slate-200 text-slate-700 rounded-xl font-semibold hover:bg-slate-50 transition-all"
           >
-            Learn More
+            Learn more
           </a>
         </div>
       </section>
@@ -34,19 +33,19 @@ export default function Home() {
       <section id="how-it-works" className="bg-slate-50 py-24 px-6">
         <div className="max-w-6xl mx-auto grid md:grid-cols-3 gap-12">
           <FeatureCard
-            icon={<FileText className="text-blue-600" />}
-            title="Smarter Uploads"
-            description="We split your documents into semantic chunks and store them securely in the cloud."
+            icon={<Lock className="text-blue-600" />}
+            title="Private to you"
+            description="Your documents belong to your account. Other users can't list, open or ask about them."
           />
           <FeatureCard
             icon={<Search className="text-blue-600" />}
-            title="Semantic Search"
-            description="Your questions trigger a vector search to find the most relevant parts of your text."
+            title="Semantic search"
+            description="Questions are matched by meaning, not only by keyword, to find the most relevant passages."
           />
           <FeatureCard
             icon={<BrainCircuit className="text-blue-600" />}
-            title="Grounded Answers"
-            description="LLM output is restricted to your document context for 100% factual accuracy."
+            title="Answers you can check"
+            description="The model is told to use only your document, and you can read the passages behind every answer."
           />
         </div>
       </section>

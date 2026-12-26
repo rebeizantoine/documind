@@ -1,10 +1,16 @@
+import type { Metadata } from "next";
 import { Suspense } from "react";
+import RequireAuth from "../components/auth/RequireAuth";
 import AskPageClient from "./AskPageClient";
+
+export const metadata: Metadata = { title: "Ask a question | DocuMind" };
 
 export default function AskPage() {
   return (
-    <Suspense fallback={<div className="p-6">Loading...</div>}>
-      <AskPageClient />
-    </Suspense>
+    <RequireAuth>
+      <Suspense>
+        <AskPageClient />
+      </Suspense>
+    </RequireAuth>
   );
 }
