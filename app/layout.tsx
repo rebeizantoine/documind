@@ -7,9 +7,9 @@ import Footer from "./components/layout/Footer";
 const inter = Inter({ subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  title: "DocuMind AI | Grounded Q&A",
+  title: "DocuMind | Ask your documents",
   description:
-    "Upload documents and get answers based strictly on their content.",
+    "Upload a document, ask questions, and see the passages behind each answer.",
 };
 
 export default function RootLayout({
